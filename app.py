@@ -189,20 +189,31 @@ def inject_css(t: dict) -> None:
             background: {t['surface']};
             border: 1px solid {t['border']};
             border-radius: 14px;
-            padding: 1.1rem 1.25rem;
-            margin-bottom: 0.9rem;
+            padding: 1.15rem 1.35rem;
+            margin-bottom: 1.1rem;
         }}
         .info-card h4 {{
-            margin: 0 0 0.4rem 0;
+            margin: 0 0 0.65rem 0;
             font-size: 0.98rem;
             font-weight: 700;
             color: {t['text']};
         }}
+        .info-card ul {{
+            margin: 0;
+            padding-left: 1.2rem;
+        }}
         .info-card p, .info-card li {{
-            margin: 0.25rem 0;
-            font-size: 0.88rem;
+            margin: 0 0 0.45rem 0;
+            font-size: 0.87rem;
             color: {t['muted']};
-            line-height: 1.5;
+            line-height: 1.55;
+        }}
+        .info-card li:last-child {{
+            margin-bottom: 0;
+        }}
+        .info-card b, .info-card strong {{
+            color: {t['text']};
+            font-weight: 700;
         }}
 
         div[data-testid="stMetric"] {{
@@ -631,10 +642,25 @@ def main() -> None:
 
         with col_right:
             remote_hb = float(arr_stats.loc[arr_stats["Work_Arrangement"] == "Remote", "High_Burnout"].values[0])
+            hybrid_hb = float(arr_stats.loc[arr_stats["Work_Arrangement"] == "Hybrid", "High_Burnout"].values[0])
             onsite_hb = float(arr_stats.loc[arr_stats["Work_Arrangement"] == "Onsite", "High_Burnout"].values[0])
             remote_iso = float(arr_stats.loc[arr_stats["Work_Arrangement"] == "Remote", "Isolasi_Sosial"].values[0])
+            hybrid_iso = float(arr_stats.loc[arr_stats["Work_Arrangement"] == "Hybrid", "Isolasi_Sosial"].values[0])
             onsite_iso = float(arr_stats.loc[arr_stats["Work_Arrangement"] == "Onsite", "Isolasi_Sosial"].values[0])
             diff_hb = remote_hb - onsite_hb
+
+            # Compute physical issue prevalence before rendering Key Insights
+            phys_counts = (
+                df[df["Physical_Health_Issues"] != "None"]["Physical_Health_Issues"]
+                .str.split("; ")
+                .explode()
+                .value_counts()
+                .sort_values(ascending=True)
+            )
+            top3_phys = phys_counts.sort_values(ascending=False).head(3)
+            top3_str = ", ".join(
+                f"<i>{html.escape(k)}</i> ({int(v):,})" for k, v in top3_phys.items()
+            )
 
             st.markdown(
                 f"""
@@ -644,9 +670,9 @@ def main() -> None:
                         <span>Temuan Utama (Key Insights)</span>
                     </h4>
                     <ul>
-                        <li><b>Risiko High Burnout pekerja Remote lebih tinggi {diff_hb:.1f} poin persen</b> dibanding Onsite ({remote_hb:.1f}% vs {onsite_hb:.1f}%), dengan Hybrid di tengah (35,7%).</li>
-                        <li><b>Skor isolasi sosial naik konsisten</b> dari Onsite ({onsite_iso:.2f}) → Hybrid (2,75) → Remote ({remote_iso:.2f}).</li>
-                        <li><b>Keluhan fisik paling umum</b> adalah <i>Eye Strain</i> (1.604 kasus), <i>Back Pain</i> (1.563), dan <i>Shoulder Pain</i> (1.507).</li>
+                        <li><b>Risiko High Burnout pekerja Remote lebih tinggi {diff_hb:.1f} poin persen</b> dibanding Onsite ({remote_hb:.1f}% vs {onsite_hb:.1f}%), dengan Hybrid di tengah ({hybrid_hb:.1f}%).</li>
+                        <li><b>Skor isolasi sosial naik konsisten</b> dari Onsite ({onsite_iso:.2f}) → Hybrid ({hybrid_iso:.2f}) → Remote ({remote_iso:.2f}).</li>
+                        <li><b>Keluhan fisik terbanyak:</b> {top3_str}.</li>
                         <li><b>Transparansi statistik:</b> korelasi linier antara jam kerja (<i>Hours_Per_Week</i>) dan skor WLB terhadap burnout cenderung sangat lemah pada data survei ini.</li>
                     </ul>
                 </div>
@@ -654,14 +680,6 @@ def main() -> None:
                 unsafe_allow_html=True,
             )
 
-            # Quick physical issue prevalence chart
-            phys_counts = (
-                df[df["Physical_Health_Issues"] != "None"]["Physical_Health_Issues"]
-                .str.split("; ")
-                .explode()
-                .value_counts()
-                .sort_values(ascending=True)
-            )
             fig_phys_eda = go.Figure(
                 go.Bar(
                     x=phys_counts.values,
@@ -678,11 +696,11 @@ def main() -> None:
                 fig_phys_eda,
                 t,
                 "Keluhan Fisik Paling Sering Dilaporkan",
-                "Multi-label dari kolom Physical_Health_Issues (total responden: 3.157)",
-                height=320,
+                f"Multi-label Physical_Health_Issues (total {total_rows:,} responden)",
+                height=340,
                 show_legend=False,
             )
-            fig_phys_eda.update_layout(margin=dict(l=118, r=32, t=98, b=48))
+            fig_phys_eda.update_layout(margin=dict(l=118, r=36, t=92, b=48))
             fig_phys_eda.update_xaxes(range=[0, max(phys_counts.values) * 1.24], title="Jumlah Laporan")
             fig_phys_eda.update_yaxes(automargin=True)
             st.plotly_chart(fig_phys_eda, use_container_width=True)
