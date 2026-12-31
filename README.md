@@ -3,6 +3,7 @@
 Analisis Dampak Sistem Kerja **Onsite, Hybrid, dan Remote** terhadap Tingkat Burnout, Isolasi Sosial, Kesehatan Mental, dan Keluhan Fisik (Kaggle → Google Colab → GitHub → Streamlit Community Cloud)
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/iiijul/remotework/blob/main/kaggle_colab_github_streamlit.ipynb)
+[![Panduan PDF](https://img.shields.io/badge/Panduan%20Replikasi-PDF-D93025?style=flat&logo=adobeacrobatreader&logoColor=white)](https://github.com/iiijul/remotework/blob/main/Panduan_Replikasi_Project.pdf)
 [![Dataset Kaggle](https://img.shields.io/badge/Kaggle-Dataset%202025-20BEFF?style=flat&logo=kaggle&logoColor=white)](https://www.kaggle.com/datasets/pratyushpuri/remote-work-health-impact-survey-2025)
 [![Streamlit](https://img.shields.io/badge/Deploy-Streamlit%20Community%20Cloud-FF4B4B?style=flat&logo=streamlit&logoColor=white)](https://share.streamlit.io)
 
