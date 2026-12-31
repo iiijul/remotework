@@ -1,78 +1,259 @@
 {
-  "best_model": "Gradient Boosting (depth=3)",
-  "leakage_audit": {
-    "raw_rows": 1338,
-    "duplicates_removed": 1,
-    "clean_rows": 1337,
-    "train_rows": 1069,
-    "test_rows": 268,
-    "train_test_overlap": 2,
-    "target_in_features": false,
-    "features_used": [
-      "age",
-      "sex",
-      "bmi",
-      "children",
-      "smoker",
-      "region"
+  "dataset": {
+    "source": "pratyushpuri/remote-work-health-impact-survey-2025",
+    "filename": "post_pandemic_remote_work_health_impact_2025.csv",
+    "raw_rows": 3157,
+    "raw_cols": 14,
+    "clean_rows": 3157,
+    "duplicates_removed": 0,
+    "raw_missing": {
+      "Mental_Health_Status": 799,
+      "Physical_Health_Issues": 280
+    },
+    "target": "Burnout_Level",
+    "class_order": [
+      "Low",
+      "Medium",
+      "High"
     ],
-    "pipeline_isolated": true
+    "class_distribution": {
+      "Low": 745,
+      "Medium": 1366,
+      "High": 1046
+    },
+    "date_min": "2025-06-01",
+    "date_max": "2025-06-26"
   },
-  "models": [
+  "features": {
+    "numeric": [
+      "Age",
+      "Hours_Per_Week",
+      "Work_Life_Balance_Score",
+      "Social_Isolation_Score",
+      "Physical_Issue_Count"
+    ],
+    "categorical": [
+      "Gender",
+      "Region",
+      "Industry",
+      "Job_Role",
+      "Work_Arrangement",
+      "Mental_Health_Status",
+      "Salary_Range"
+    ],
+    "all": [
+      "Age",
+      "Hours_Per_Week",
+      "Work_Life_Balance_Score",
+      "Social_Isolation_Score",
+      "Physical_Issue_Count",
+      "Gender",
+      "Region",
+      "Industry",
+      "Job_Role",
+      "Work_Arrangement",
+      "Mental_Health_Status",
+      "Salary_Range"
+    ]
+  },
+  "leakage_audit": {
+    "dedup_before_split": true,
+    "raw_to_clean": "3,157 -> 3,157",
+    "duplicates_removed": 0,
+    "train_size": 2525,
+    "test_size": 632,
+    "train_test_overlap": 0,
+    "leaked_columns": [],
+    "pipeline_isolated": true,
+    "random_state": 42
+  },
+  "selected_model": "Extra Trees",
+  "selected_metrics": {
+    "model": "Extra Trees",
+    "cv_accuracy_mean": 0.44,
+    "cv_accuracy_std": 0.0154,
+    "cv_f1_macro_mean": 0.2999,
+    "cv_f1_macro_std": 0.0104,
+    "cv_f1_weighted_mean": 0.3548,
+    "cv_f1_weighted_std": 0.012,
+    "cv_roc_auc_mean": 0.5639,
+    "cv_roc_auc_std": 0.0167,
+    "test_accuracy": 0.4256,
+    "test_f1_macro": 0.2705,
+    "test_f1_weighted": 0.3273,
+    "test_roc_auc_ovr": 0.5334
+  },
+  "model_file": "models/burnout_model.joblib",
+  "model_size_kb": 1032.94,
+  "benchmark": [
     {
-      "model": "Gradient Boosting (depth=3)",
-      "train_r2": 87.71,
-      "test_r2": 90.19,
-      "cv_r2_mean": 84.19,
-      "cv_r2_std": 2.44,
-      "mae": 2491.88,
-      "rmse": 4245.19,
-      "risk_acc": 85.82,
-      "gap_r2": -2.48
+      "model": "Extra Trees",
+      "cv_accuracy_mean": 0.44,
+      "cv_accuracy_std": 0.0154,
+      "cv_f1_macro_mean": 0.2999,
+      "cv_f1_macro_std": 0.0104,
+      "cv_f1_weighted_mean": 0.3548,
+      "cv_f1_weighted_std": 0.012,
+      "cv_roc_auc_mean": 0.5639,
+      "cv_roc_auc_std": 0.0167,
+      "test_accuracy": 0.4256,
+      "test_f1_macro": 0.2705,
+      "test_f1_weighted": 0.3273,
+      "test_roc_auc_ovr": 0.5334
     },
     {
-      "model": "Random Forest (depth=8)",
-      "train_r2": 90.37,
-      "test_r2": 89.93,
-      "cv_r2_mean": 83.99,
-      "cv_r2_std": 2.62,
-      "mae": 2407.46,
-      "rmse": 4301.36,
-      "risk_acc": 85.07,
-      "gap_r2": 0.43
+      "model": "Random Forest",
+      "cv_accuracy_mean": 0.4341,
+      "cv_accuracy_std": 0.0102,
+      "cv_f1_macro_mean": 0.2834,
+      "cv_f1_macro_std": 0.0052,
+      "cv_f1_weighted_mean": 0.3399,
+      "cv_f1_weighted_std": 0.0061,
+      "cv_roc_auc_mean": 0.5624,
+      "cv_roc_auc_std": 0.0184,
+      "test_accuracy": 0.4241,
+      "test_f1_macro": 0.267,
+      "test_f1_weighted": 0.3238,
+      "test_roc_auc_ovr": 0.5279
     },
     {
-      "model": "Decision Tree (depth=5)",
-      "train_r2": 86.69,
-      "test_r2": 89.55,
-      "cv_r2_mean": 83.11,
-      "cv_r2_std": 2.86,
-      "mae": 2585.56,
-      "rmse": 4381.55,
-      "risk_acc": 83.58,
-      "gap_r2": -2.86
+      "model": "Logistic Regression",
+      "cv_accuracy_mean": 0.4139,
+      "cv_accuracy_std": 0.0134,
+      "cv_f1_macro_mean": 0.3342,
+      "cv_f1_macro_std": 0.0083,
+      "cv_f1_weighted_mean": 0.3738,
+      "cv_f1_weighted_std": 0.0089,
+      "cv_roc_auc_mean": 0.5541,
+      "cv_roc_auc_std": 0.0124,
+      "test_accuracy": 0.4209,
+      "test_f1_macro": 0.323,
+      "test_f1_weighted": 0.3669,
+      "test_roc_auc_ovr": 0.5295
     },
     {
-      "model": "Linear Regression",
-      "train_r2": 72.99,
-      "test_r2": 80.69,
-      "cv_r2_mean": 72.28,
-      "cv_r2_std": 2.83,
-      "mae": 4177.05,
-      "rmse": 5956.34,
-      "risk_acc": 78.36,
-      "gap_r2": -7.7
+      "model": "SVC (RBF)",
+      "cv_accuracy_mean": 0.4352,
+      "cv_accuracy_std": 0.0114,
+      "cv_f1_macro_mean": 0.3025,
+      "cv_f1_macro_std": 0.0037,
+      "cv_f1_weighted_mean": 0.3555,
+      "cv_f1_weighted_std": 0.0055,
+      "cv_roc_auc_mean": 0.5517,
+      "cv_roc_auc_std": 0.0111,
+      "test_accuracy": 0.4288,
+      "test_f1_macro": 0.2996,
+      "test_f1_weighted": 0.3516,
+      "test_roc_auc_ovr": 0.5232
     },
     {
-      "model": "Ridge Regression",
-      "train_r2": 72.99,
-      "test_r2": 80.64,
-      "cv_r2_mean": 72.28,
-      "cv_r2_std": 2.8,
-      "mae": 4185.41,
-      "rmse": 5964.28,
-      "risk_acc": 78.36,
-      "gap_r2": -7.65
+      "model": "Gradient Boosting",
+      "cv_accuracy_mean": 0.4253,
+      "cv_accuracy_std": 0.0129,
+      "cv_f1_macro_mean": 0.3387,
+      "cv_f1_macro_std": 0.0151,
+      "cv_f1_weighted_mean": 0.3791,
+      "cv_f1_weighted_std": 0.0142,
+      "cv_roc_auc_mean": 0.5513,
+      "cv_roc_auc_std": 0.0121,
+      "test_accuracy": 0.3861,
+      "test_f1_macro": 0.2945,
+      "test_f1_weighted": 0.3367,
+      "test_roc_auc_ovr": 0.5302
+    }
+  ],
+  "confusion_matrix": {
+    "labels": [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    "matrix": [
+      [
+        0,
+        133,
+        16
+      ],
+      [
+        0,
+        233,
+        41
+      ],
+      [
+        0,
+        173,
+        36
+      ]
+    ]
+  },
+  "classification_report": {
+    "Low": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "support": 149
+    },
+    "Medium": {
+      "precision": 0.4323,
+      "recall": 0.8504,
+      "f1_score": 0.5732,
+      "support": 274
+    },
+    "High": {
+      "precision": 0.3871,
+      "recall": 0.1722,
+      "f1_score": 0.2384,
+      "support": 209
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "Work_Arrangement",
+      "importance": 0.2384
+    },
+    {
+      "feature": "Job_Role",
+      "importance": 0.1809
+    },
+    {
+      "feature": "Industry",
+      "importance": 0.115
+    },
+    {
+      "feature": "Mental_Health_Status",
+      "importance": 0.108
+    },
+    {
+      "feature": "Region",
+      "importance": 0.0909
+    },
+    {
+      "feature": "Salary_Range",
+      "importance": 0.0818
+    },
+    {
+      "feature": "Gender",
+      "importance": 0.0551
+    },
+    {
+      "feature": "Social_Isolation_Score",
+      "importance": 0.0325
+    },
+    {
+      "feature": "Age",
+      "importance": 0.0271
+    },
+    {
+      "feature": "Hours_Per_Week",
+      "importance": 0.0269
+    },
+    {
+      "feature": "Work_Life_Balance_Score",
+      "importance": 0.0252
+    },
+    {
+      "feature": "Physical_Issue_Count",
+      "importance": 0.0183
     }
   ]
 }
