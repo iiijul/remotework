@@ -905,9 +905,6 @@ fig.update_layout(barmode="stack")''',
         sel_m = bench.get("selected_metrics", {})
         audit = bench.get("leakage_audit", {})
 
-        if used_fallback:
-            st.info("Model dilatih ulang otomatis di memori karena artefak `.joblib` tidak cocok dengan versi `scikit-learn` saat ini.")
-
         m1, m2, m3, m4 = st.columns(4)
         m1.metric("Model Terpilih", selected_name)
         m2.metric("5-Fold CV Accuracy", f"{sel_m.get('cv_accuracy_mean', 0)*100:.2f}%", f"± {sel_m.get('cv_accuracy_std', 0)*100:.2f}%")
