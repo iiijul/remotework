@@ -639,7 +639,10 @@ def main() -> None:
             st.markdown(
                 f"""
                 <div class="info-card">
-                    <h4>:material/lightbulb: Temuan Utama (Key Insights)</h4>
+                    <h4 style="display:flex;align-items:center;gap:0.45rem;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{t['accent']}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.4 1 2.3h6c0-.9.3-1.7 1-2.3A7 7 0 0 0 12 2z"></path></svg>
+                        <span>Temuan Utama (Key Insights)</span>
+                    </h4>
                     <ul>
                         <li><b>Risiko High Burnout pekerja Remote lebih tinggi {diff_hb:.1f} poin persen</b> dibanding Onsite ({remote_hb:.1f}% vs {onsite_hb:.1f}%), dengan Hybrid di tengah (35,7%).</li>
                         <li><b>Skor isolasi sosial naik konsisten</b> dari Onsite ({onsite_iso:.2f}) → Hybrid (2,75) → Remote ({remote_iso:.2f}).</li>
@@ -671,15 +674,17 @@ def main() -> None:
                     hovertemplate="<b>%{y}</b><br>Jumlah laporan: %{x:,}<extra></extra>",
                 )
             )
-            fig_phys_eda.update_xaxes(range=[0, max(phys_counts.values) * 1.2], title="Jumlah Laporan")
             style_fig(
                 fig_phys_eda,
                 t,
                 "Keluhan Fisik Paling Sering Dilaporkan",
                 "Multi-label dari kolom Physical_Health_Issues (total responden: 3.157)",
-                height=315,
+                height=320,
                 show_legend=False,
             )
+            fig_phys_eda.update_layout(margin=dict(l=118, r=32, t=98, b=48))
+            fig_phys_eda.update_xaxes(range=[0, max(phys_counts.values) * 1.24], title="Jumlah Laporan")
+            fig_phys_eda.update_yaxes(automargin=True)
             st.plotly_chart(fig_phys_eda, use_container_width=True)
 
         with st.expander(":material/code: Lihat Kode Persiapan Data & EDA"):
@@ -815,6 +820,8 @@ print(df.groupby("Work_Arrangement")[["Social_Isolation_Score", "Hours_Per_Week"
                     height=420,
                     show_legend=False,
                 )
+                fig3.update_layout(margin=dict(l=152, r=32, t=105, b=52))
+                fig3.update_yaxes(automargin=True)
                 st.plotly_chart(fig3, use_container_width=True)
 
             with r2c2:
@@ -848,6 +855,8 @@ print(df.groupby("Work_Arrangement")[["Social_Isolation_Score", "Hours_Per_Week"
                     height=420,
                     show_legend=False,
                 )
+                fig4.update_layout(margin=dict(l=124, r=32, t=105, b=52))
+                fig4.update_yaxes(automargin=True)
                 st.plotly_chart(fig4, use_container_width=True)
 
             with st.expander(":material/code: Lihat Kode Visualisasi Plotly"):
@@ -880,7 +889,10 @@ fig.update_layout(barmode="stack")''',
         st.markdown(
             f"""
             <div class="info-card">
-                <h4>:material/verified_user: Catatan Transparansi &amp; Audit Data Leakage 4-Lapis</h4>
+                <h4 style="display:flex;align-items:center;gap:0.45rem;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{t['low']}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                    <span>Catatan Transparansi &amp; Audit Data Leakage 4-Lapis</span>
+                </h4>
                 <p>
                     Kelas mayoritas dataset (<code>Medium</code>) berjumlah <b>43,3%</b> (acak 3 kelas = 33,3%).
                     Model <b>{html.escape(selected_name)}</b> mencapai akurasi CV <b>{sel_m.get('cv_accuracy_mean', 0)*100:.2f}%</b>
