@@ -345,6 +345,15 @@ def inject_css(t: dict) -> None:
             background-color: {t['code_bg']} !important;
             color: {t['code_text']} !important;
         }}
+
+        div[data-testid="stPlotlyChart"] {{
+            background: {t['surface']};
+            border: 1px solid {t['border']};
+            border-radius: 14px;
+            padding: 0.55rem 0.65rem 0.25rem 0.65rem;
+            overflow: hidden;
+            margin-bottom: 0.85rem;
+        }}
         </style>
         """,
         unsafe_allow_html=True,
@@ -372,10 +381,11 @@ def style_fig(
                 f"<br><span style='font-size:12px;font-weight:400;color:{t['muted']}'>"
                 f"{html.escape(subtitle)}</span>"
             ),
-            x=0.0,
+            x=0.02,
             xanchor="left",
             y=0.96,
             yanchor="top",
+            pad=dict(l=4, t=4),
             font=dict(size=15, color=t["text"], family=FONT_STACK),
         ),
         margin=dict(l=52, r=28, t=105, b=52),
@@ -697,10 +707,10 @@ def main() -> None:
                 t,
                 "Keluhan Fisik Paling Sering Dilaporkan",
                 f"Multi-label Physical_Health_Issues (total {total_rows:,} responden)",
-                height=340,
+                height=345,
                 show_legend=False,
             )
-            fig_phys_eda.update_layout(margin=dict(l=118, r=36, t=92, b=48))
+            fig_phys_eda.update_layout(margin=dict(l=118, r=38, t=88, b=58))
             fig_phys_eda.update_xaxes(range=[0, max(phys_counts.values) * 1.24], title="Jumlah Laporan")
             fig_phys_eda.update_yaxes(automargin=True)
             st.plotly_chart(fig_phys_eda, use_container_width=True)
