@@ -903,51 +903,84 @@ fig.update_layout(barmode="stack")''',
         # Benchmark chart & table
         bench_rows_data = bench.get("benchmark", [])
         if bench_rows_data:
-            b1, b2 = st.columns([1.2, 1])
+            b1, b2 = st.columns([1.18, 1])
             with b1:
-                models = [r["model"] for r in bench_rows_data]
-                cv_auc = [r["cv_roc_auc_mean"] * 100 for r in bench_rows_data]
-                cv_std = [r["cv_roc_auc_std"] * 100 for r in bench_rows_data]
-                test_auc = [r["test_roc_auc_ovr"] * 100 for r in bench_rows_data]
+                ordered = list(reversed(bench_rows_data))
+                models = [r["model"] for r in ordered]
+                cv_auc = [r["cv_roc_auc_mean"] * 100 for r in ordered]
+                cv_std = [r["cv_roc_auc_std"] * 100 for r in ordered]
+                test_auc = [r["test_roc_auc_ovr"] * 100 for r in ordered]
 
                 fig_bm = go.Figure()
+                # Connector lines between Test and CV for each model
+                for m, c_val, t_val in zip(models, cv_auc, test_auc):
+                    fig_bm.add_trace(
+                        go.Scatter(
+                            x=[t_val, c_val],
+                            y=[m, m],
+                            mode="lines",
+                            line=dict(color=t["border"], width=2.5),
+                            hoverinfo="skip",
+                            showlegend=False,
+                        )
+                    )
                 fig_bm.add_trace(
-                    go.Bar(
-                        name="5-Fold CV ROC-AUC",
-                        x=models,
-                        y=cv_auc,
-                        error_y=dict(type="data", array=cv_std, visible=True),
-                        marker_color=t["accent"],
-                        text=[f"{v:.1f}%" for v in cv_auc],
-                        textposition="outside",
+                    go.Scatter(
+                        name="5-Fold CV (± Std)",
+                        x=cv_auc,
+                        y=models,
+                        mode="markers+text",
+                        marker=dict(color=t["accent"], size=11, line=dict(color=t["surface"], width=1.5)),
+                        error_x=dict(type="data", array=cv_std, visible=True, thickness=1.8, width=5, color=t["accent"]),
+                        text=[f"<b>{v:.1f}%</b>" for v in cv_auc],
+                        textposition="top center",
+                        textfont=dict(size=10.5, color=t["accent"], family=FONT_STACK),
                         cliponaxis=False,
-                        hovertemplate="<b>%{x}</b><br>CV ROC-AUC: %{y:.2f}%<extra></extra>",
+                        hovertemplate="<b>%{y}</b><br>CV ROC-AUC: %{x:.2f}%<extra></extra>",
                     )
                 )
                 fig_bm.add_trace(
-                    go.Bar(
-                        name="Holdout Test ROC-AUC",
-                        x=models,
-                        y=test_auc,
-                        marker_color=t["warn"],
+                    go.Scatter(
+                        name="Holdout Test",
+                        x=test_auc,
+                        y=models,
+                        mode="markers+text",
+                        marker=dict(color=t["warn"], size=10, symbol="diamond", line=dict(color=t["surface"], width=1.2)),
                         text=[f"{v:.1f}%" for v in test_auc],
-                        textposition="outside",
+                        textposition="bottom center",
+                        textfont=dict(size=10, color=t["warn"], family=FONT_STACK),
                         cliponaxis=False,
-                        hovertemplate="<b>%{x}</b><br>Test ROC-AUC: %{y:.2f}%<extra></extra>",
+                        hovertemplate="<b>%{y}</b><br>Test ROC-AUC: %{x:.2f}%<extra></extra>",
                     )
                 )
-                fig_bm.add_hline(y=50, line_dash="dash", line_color=t["muted"], annotation_text="Acak 50%", annotation_position="top right")
-                fig_bm.update_layout(barmode="group")
-                fig_bm.update_yaxes(title="ROC-AUC OvR (%)")
+                fig_bm.add_vline(x=50, line_dash="dash", line_color=t["muted"], line_width=1.4)
+                fig_bm.add_annotation(
+                    x=50,
+                    y=1.01,
+                    yref="paper",
+                    text="Acak 50%",
+                    showarrow=False,
+                    xanchor="center",
+                    yanchor="bottom",
+                    font=dict(size=10, color=t["muted"], family=FONT_STACK),
+                    bgcolor=t["surface_alt"],
+                    bordercolor=t["border"],
+                    borderwidth=1,
+                    borderpad=3,
+                )
+                x_min = max(44, min(min(test_auc), min(c - s for c, s in zip(cv_auc, cv_std))) - 2.5)
+                x_max = min(75, max(max(test_auc), max(c + s for c, s in zip(cv_auc, cv_std))) + 3.0)
                 style_fig(
                     fig_bm,
                     t,
-                    "Benchmark 5 Model (5-Fold CV vs Holdout Test)",
-                    "Perbandingan skor ROC-AUC multi-kelas (semakin tinggi semakin baik)",
-                    height=395,
+                    "Benchmark 5 Model (ROC-AUC OvR)",
+                    "Dumbbell plot: 5-Fold CV (± Std) dibanding Holdout Test",
+                    height=420,
                     show_legend=True,
-                    y_max_pad=72,
                 )
+                fig_bm.update_layout(margin=dict(l=138, r=28, t=118, b=52))
+                fig_bm.update_xaxes(range=[x_min, x_max], title="ROC-AUC OvR (%)", dtick=2)
+                fig_bm.update_yaxes(categoryorder="array", categoryarray=models, automargin=True)
                 st.plotly_chart(fig_bm, use_container_width=True)
 
             with b2:
@@ -965,20 +998,22 @@ fig.update_layout(barmode="stack")''',
                         hovertemplate="<b>%{y}</b><br>Kontribusi: %{x:.2f}%<extra></extra>",
                     )
                 )
-                fig_fi.update_xaxes(range=[0, max(float(fi_df["importance"].max()) * 130, 10)], title="Kontribusi Fitur (%)")
                 style_fig(
                     fig_fi,
                     t,
                     "Top Feature Importance",
                     f"Agregasi kepentingan fitur pada model {selected_name}",
-                    height=395,
+                    height=420,
                     show_legend=False,
                 )
+                fig_fi.update_layout(margin=dict(l=158, r=36, t=118, b=52))
+                fig_fi.update_xaxes(range=[0, max(float(fi_df["importance"].max()) * 132, 10)], title="Kontribusi Fitur (%)")
+                fig_fi.update_yaxes(automargin=True)
                 st.plotly_chart(fig_fi, use_container_width=True)
 
             tbl_bench = [
                 [
-                    r["model"] + (" ★" if r["model"] == selected_name else ""),
+                    html.escape(r["model"]) + (" <span class='pill-accent'>Terpilih</span>" if r["model"] == selected_name else ""),
                     f"{r['cv_accuracy_mean']*100:.2f}% ± {r['cv_accuracy_std']*100:.2f}%",
                     f"{r['cv_roc_auc_mean']*100:.2f}%",
                     f"{r['test_accuracy']*100:.2f}%",
@@ -986,7 +1021,14 @@ fig.update_layout(barmode="stack")''',
                 ]
                 for r in bench_rows_data
             ]
-            st.markdown(render_html_table(["Model", "CV Accuracy", "CV ROC-AUC", "Test Accuracy", "Test F1 (w)"], tbl_bench), unsafe_allow_html=True)
+            st.markdown(
+                render_html_table(
+                    ["Model", "CV Accuracy", "CV ROC-AUC", "Test Accuracy", "Test F1 (w)"],
+                    tbl_bench,
+                    raw_html_cols={0},
+                ),
+                unsafe_allow_html=True,
+            )
 
         with st.expander(":material/code: Lihat Kode Training & Pipeline"):
             st.code(
